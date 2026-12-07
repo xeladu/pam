@@ -410,6 +410,7 @@
         gap: 0.75rem;
         padding: 1.05rem 1rem 0.95rem;
         border-bottom: 1px solid var(--border);
+        cursor: pointer;
       }
 
       .drag-handle {
@@ -426,6 +427,13 @@
       .station-heading {
         min-width: 0;
         flex: 1;
+        cursor: pointer;
+      }
+
+      .station-heading:focus-visible {
+        border-radius: 0.25rem;
+        outline: 2px solid var(--accent);
+        outline-offset: 0.2rem;
       }
 
       .station-heading h3 {
@@ -504,6 +512,11 @@
       .departure-content {
         min-height: 9rem;
         padding: 0.3rem 0.4rem;
+      }
+
+      .departure-card.is-collapsed .departure-content,
+      .departure-card.is-collapsed .card-footer {
+        display: none;
       }
 
       .departure-row {

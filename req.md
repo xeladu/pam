@@ -17,6 +17,7 @@ There is a refresh button/option per panel to query the latest results
 Each panel can be refreshed no more than once every 10 seconds; its refresh button remains disabled during that interval.
 Panels can also be deleted by the user.
 Panels can be reordered by drag and drop.
+Panels can be collapsed and expanded.
 
 # Timetable query
 

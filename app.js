@@ -918,6 +918,9 @@ function createPanel(station, persist = true) {
   dragHandle.title = "Zum Neuanordnen ziehen";
 
   const stationHeading = createElement("div", "station-heading");
+  stationHeading.setAttribute("role", "button");
+  stationHeading.setAttribute("tabindex", "0");
+  stationHeading.setAttribute("aria-expanded", "true");
   stationHeading.append(createElement("h3", "", displayName));
   stationHeading.append(createElement("p", "", station.dhid));
 
@@ -958,6 +961,8 @@ function createPanel(station, persist = true) {
   header.append(dragHandle, stationHeading, actions);
 
   const content = createElement("div", "departure-content");
+  content.id = `${panelId}-content`;
+  stationHeading.setAttribute("aria-controls", content.id);
   content.setAttribute("aria-live", "polite");
   content.setAttribute("aria-busy", "true");
   content.append(makePanelMessage("Abfahrten werden geladen…", false, true));
@@ -968,6 +973,23 @@ function createPanel(station, persist = true) {
   panelGrid.append(panel);
   updateEmptyState();
 
+  const togglePanel = () => {
+    const isCollapsed = panel.classList.toggle("is-collapsed");
+    stationHeading.setAttribute("aria-expanded", String(!isCollapsed));
+  };
+  header.addEventListener("click", (event) => {
+    if (event.target.closest("button")) {
+      return;
+    }
+    togglePanel();
+  });
+  stationHeading.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+    event.preventDefault();
+    togglePanel();
+  });
   refreshButton.addEventListener("click", () => refreshPanel(panel, station));
   optionsButton.addEventListener("click", () => {
     const shouldOpen = optionsDropdown.hidden;
@@ -1069,8 +1091,8 @@ panelGrid.addEventListener("drop", (event) => {
     return;
   }
   event.preventDefault();
-  const rect = target.getBoundingClientRect();
-  if (event.clientY > rect.top + rect.height / 2) {
+  const panels = [...panelGrid.children];
+  if (panels.indexOf(dragged) < panels.indexOf(target)) {
     target.after(dragged);
   } else {
     target.before(dragged);
