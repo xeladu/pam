@@ -4,7 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10141e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <title>PAM – Persönlicher Abfahrtsmonitor</title>
     <style>
       :root {
@@ -1032,6 +1037,15 @@
       }
     </style>
     <script src="./app.js" defer></script>
+    <script>
+      if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+            console.error("Der Offline-Modus konnte nicht aktiviert werden:", error);
+          });
+        });
+      }
+    </script>
   </head>
   <body>
     <header class="topbar">
