@@ -29,7 +29,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir _site
-          cp index.html app.js stations.js robots.txt _site/
+          cp index.html app.js stations.js robots.txt manifest.webmanifest service-worker.js icon.svg _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
