@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10141e">
+    <meta name="robots" content="noindex, nofollow">
+    <title>PAM – Persönlicher Abfahrtsmonitor</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #eef2ff;
+        background: #10141e;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --panel: rgba(26, 33, 47, 0.88);
+        --border: rgba(192, 204, 231, 0.13);
+        --muted: #9ca8bd;
+        --accent: #8ca8ff;
+        --accent-strong: #6386ff;
+        --green: #70deb0;
+        --red: #ff8291;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse at 12% -10%, rgba(80, 107, 195, 0.24), transparent 38rem),
+          radial-gradient(ellipse at 100% 20%, rgba(59, 141, 130, 0.12), transparent 36rem),
+          #10141e;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.4rem clamp(1rem, 3vw, 2.8rem);
+        border-bottom: 1px solid var(--border);
+        background: rgba(16, 20, 30, 0.76);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 2.8rem;
+        height: 2.8rem;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid rgba(164, 185, 255, 0.32);
+        border-radius: 0.9rem;
+        background: linear-gradient(145deg, rgba(111, 143, 255, 0.35), rgba(73, 208, 175, 0.15));
+        color: #e5ebff;
+        font-weight: 800;
+        letter-spacing: -0.08em;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.12rem;
+        color: var(--muted);
+        font-size: 0.69rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 0;
+        font-size: clamp(1.15rem, 2vw, 1.45rem);
+        letter-spacing: -0.035em;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1rem;
+      }
+
+      .station-status {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .station-status[data-error="true"] {
+        color: var(--red);
+      }
+
+      .primary-button,
+      .secondary-button,
+      .danger-button,
+      .icon-button,
+      .drag-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.045);
+        cursor: pointer;
+        transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+      }
+
+      .primary-button {
+        min-height: 2.8rem;
+        padding: 0.68rem 1rem;
+        border-color: transparent;
+        background: linear-gradient(135deg, #7d9aff, #6580ee);
+        box-shadow: 0 8px 26px rgba(80, 111, 224, 0.25);
+        color: #101522;
+        font-weight: 750;
+      }
+
+      .primary-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: linear-gradient(135deg, #9bb0ff, #7e96ff);
+      }
+
+      .danger-button {
+        min-height: 2.8rem;
+        padding: 0.68rem 1rem;
+        border-color: rgba(255, 130, 145, 0.32);
+        background: rgba(151, 46, 61, 0.35);
+        color: #ffdbe0;
+        font-weight: 700;
+      }
+
+      .danger-button:hover:not(:disabled) {
+        border-color: rgba(255, 130, 145, 0.58);
+        background: rgba(174, 53, 70, 0.55);
+      }
+
+      .secondary-button,
+      .icon-button,
+      .drag-handle {
+        min-height: 2.45rem;
+        padding: 0.55rem 0.8rem;
+        color: #d7deec;
+      }
+
+      .header-actions .header-settings-button {
+        width: 2.8rem;
+        min-height: 2.8rem;
+        padding: 0;
+        font-size: 1.1rem;
+      }
+
+      .icon-button,
+      .drag-handle {
+        width: 2.45rem;
+        padding: 0;
+        font-size: 1rem;
+      }
+
+      .secondary-button:hover,
+      .icon-button:hover,
+      .drag-handle:hover {
+        border-color: rgba(168, 188, 255, 0.42);
+        background: rgba(157, 179, 255, 0.1);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
+      .page-content {
+        flex: 1;
+        width: 100%;
+        padding: clamp(1.35rem, 3vw, 2.6rem) clamp(1rem, 3vw, 2.8rem) 4rem;
+      }
+
+      .site-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        padding: 1rem clamp(1rem, 3vw, 2.8rem);
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+
+      .site-footer a {
+        color: inherit;
+        text-decoration-color: rgba(156, 168, 189, 0.55);
+        text-underline-offset: 0.2em;
+      }
+
+      .site-footer a:hover {
+        color: #eef2ff;
+      }
+
+      .settings-fields {
+        display: grid;
+        gap: 1.25rem;
+        margin-bottom: 1.4rem;
+      }
+
+      .setting-vehicle-types {
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      .panel-vehicle-types {
+        margin-top: 1.2rem;
+      }
+
+      .panel-raw-data-link {
+        display: block;
+        width: fit-content;
+        margin: 1.2rem 0 0 auto;
+        color: var(--accent);
+        font-size: 0.78rem;
+        text-decoration: underline;
+      }
+
+      .panel-raw-data-link + .dialog-actions {
+        margin-top: 0.65rem;
+      }
+
+      .setting-field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: #d7deec;
+        font-size: 0.9rem;
+      }
+
+      .setting-checkbox {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        width: 100%;
+        color: #d7deec;
+        font-size: 0.9rem;
+      }
+
+      .setting-range-control {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: min(16rem, 55vw);
+      }
+
+      .setting-range {
+        min-width: 5rem;
+        flex: 1;
+        accent-color: var(--accent);
+      }
+
+      .setting-range-value {
+        min-width: 1.5rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      .setting-checkbox input {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--accent-strong);
+      }
+
+      .setting-error {
+        min-height: 1em;
+        color: var(--red);
+        font-size: 0.75rem;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.35rem;
+      }
+
+      .section-heading h2 {
+        margin-bottom: 0.25rem;
+        font-size: 1.25rem;
+        letter-spacing: -0.025em;
+      }
+
+      .section-heading p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .app-alert {
+        margin: 0 0 1.2rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid rgba(255, 130, 145, 0.35);
+        border-radius: 0.85rem;
+        background: rgba(111, 37, 53, 0.22);
+        color: #ffc0c8;
+      }
+
+      .panel-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        align-items: start;
+        gap: 1rem;
+      }
+
+      .empty-state {
+        display: grid;
+        min-height: 18rem;
+        place-content: center;
+        padding: 2rem;
+        border: 1px dashed rgba(174, 190, 222, 0.25);
+        border-radius: 1.2rem;
+        background: rgba(255, 255, 255, 0.025);
+        text-align: center;
+        animation: appear 280ms ease both;
+      }
+
+      .empty-state[hidden] {
+        display: none;
+      }
+
+      .empty-icon {
+        display: grid;
+        width: 3.2rem;
+        height: 3.2rem;
+        margin: 0 auto 1rem;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        background: rgba(137, 163, 255, 0.09);
+        color: #b7c7ff;
+        font-size: 1.4rem;
+      }
+
+      .empty-state h3 {
+        margin-bottom: 0.45rem;
+        font-size: 1.05rem;
+      }
+
+      .empty-state p {
+        max-width: 24rem;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .departure-card {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 1.1rem;
+        background: linear-gradient(155deg, rgba(34, 43, 61, 0.96), var(--panel));
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
+        animation: appear 280ms ease both;
+        transition: border-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+      }
+
+      .departure-card.drag-over {
+        border-color: var(--accent);
+        transform: translateY(-3px);
+      }
+
+      .departure-card.is-dragging {
+        opacity: 0.45;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1.05rem 1rem 0.95rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .drag-handle {
+        flex: 0 0 auto;
+        cursor: grab;
+        color: #8995aa;
+        touch-action: none;
+      }
+
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      .station-heading {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .station-heading h3 {
+        overflow: hidden;
+        margin: 0 0 0.22rem;
+        font-size: 1.02rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .station-heading p {
+        overflow: hidden;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.74rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-actions {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 0.4rem;
+      }
+
+      .options-menu {
+        position: relative;
+      }
+
+      .card-actions .icon-button {
+        width: 2.2rem;
+        min-height: 2.2rem;
+      }
+
+      .options-dropdown {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 0.35rem);
+        right: 0;
+        min-width: 9rem;
+        padding: 0.35rem;
+        border: 1px solid rgba(181, 196, 228, 0.2);
+        border-radius: 0.75rem;
+        background: #1b2230;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .options-dropdown[hidden] {
+        display: none;
+      }
+
+      .options-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: 100%;
+        padding: 0.55rem 0.7rem;
+        border: 0;
+        border-radius: 0.45rem;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .options-menu-icon {
+        flex: 0 0 1rem;
+        text-align: center;
+      }
+
+      .options-menu-item:hover,
+      .options-menu-item:focus-visible {
+        background: rgba(255, 93, 117, 0.13);
+      }
+
+      .departure-content {
+        min-height: 9rem;
+        padding: 0.3rem 0.4rem;
+      }
+
+      .departure-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 4.25rem minmax(0, 1fr);
+        gap: 0.9rem;
+        padding: 0.95rem 0.6rem;
+        border-bottom: 1px solid rgba(192, 204, 231, 0.09);
+      }
+
+      .departure-row:last-child {
+        border-bottom: 0;
+      }
+
+      .departure-row.reachable {
+        background: rgba(112, 222, 176, 0.12);
+      }
+
+      .departure-row.unreachable {
+        background: rgba(255, 130, 145, 0.12);
+      }
+
+      .departure-row.cancelled {
+        opacity: 0.65;
+      }
+
+      .departure-row.cancelled .departure-details,
+      .departure-row.cancelled .departure-time,
+      .departure-row.cancelled .departure-time-estimated {
+        text-decoration: line-through;
+        text-decoration-color: rgba(255, 130, 145, 0.8);
+      }
+
+      .departure-time-block {
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.23rem;
+      }
+
+      .departure-time {
+        color: #f5f7fc;
+        font-size: 1rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 760;
+        letter-spacing: -0.025em;
+      }
+
+      .departure-time-estimated {
+        color: var(--muted);
+        font-size: 0.79rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+
+      .departure-time-block .delay-badge {
+        min-height: 1.25rem;
+        padding: 0.1rem 0.42rem;
+        font-size: 0.66rem;
+      }
+
+      .departure-details {
+        min-width: 0;
+      }
+
+      .departure-notification-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-top: 0.4rem;
+      }
+
+      .departure-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 0.45rem;
+        margin-bottom: 0.23rem;
+      }
+
+      .transport-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 720;
+      }
+
+      .departure-platform {
+        display: inline-flex;
+        align-items: center;
+        align-self: center;
+        min-height: 1.45rem;
+        flex: 0 0 auto;
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 0.74rem;
+        white-space: nowrap;
+      }
+
+      .departure-alert-button {
+        display: inline-grid;
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        place-items: center;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        background: transparent;
+        font: inherit;
+        font-size: 0.78rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .hint-alert-button {
+        color: var(--accent);
+      }
+
+      .warning-alert-button {
+        color: #f5bb4f;
+      }
+
+      .departure-alert-button:focus-visible {
+        border-radius: 0.15rem;
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      .delay-badge,
+      .cancelled-badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.4rem;
+        padding: 0.12rem 0.48rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: #bdc9df;
+        font-size: 0.69rem;
+        font-weight: 650;
+      }
+
+      .product-icon {
+        display: inline-grid;
+        width: 1.05rem;
+        height: 1.05rem;
+        flex: 0 0 auto;
+        place-items: center;
+        font-size: 0.82rem;
+        line-height: 1;
+      }
+
+      .product-icon.mode-sbahn {
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        background: rgba(112, 222, 176, 0.12);
+        color: var(--green);
+        font-size: 0.63rem;
+        font-weight: 800;
+      }
+
+      .delay-badge {
+        border-color: rgba(112, 222, 176, 0.24);
+        background: rgba(68, 173, 131, 0.09);
+        color: var(--green);
+      }
+
+      .delay-badge.late {
+        border-color: rgba(183, 56, 68, 0.4);
+        background: rgba(113, 24, 34, 0.32);
+        color: #e87580;
+      }
+
+      .delay-badge.early {
+        border-color: rgba(140, 168, 255, 0.28);
+        background: rgba(140, 168, 255, 0.1);
+        color: #adbeff;
+      }
+
+      .cancelled-badge {
+        flex: 0 0 auto;
+        border-color: rgba(255, 130, 145, 0.25);
+        background: rgba(255, 130, 145, 0.1);
+        color: #ff9aa6;
+      }
+
+      .transport-route {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        overflow: hidden;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.79rem;
+        line-height: 1.45;
+      }
+
+      .departure-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+        margin: 0.35rem 0 0;
+        color: var(--accent);
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .departure-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+        margin: 0;
+        color: #f0c879;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .departure-hint-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .departure-hint-list .departure-hint {
+        margin-top: 0;
+      }
+
+      .departure-hint-list li + li {
+        margin-top: 0.85rem;
+      }
+
+      .hint-icon {
+        flex: 0 0 auto;
+        color: var(--accent);
+      }
+
+      .warning-icon {
+        flex: 0 0 auto;
+        color: #f5bb4f;
+      }
+
+      .route-arrow {
+        color: #7887a3;
+      }
+
+      .panel-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        min-height: 8rem;
+        padding: 1.3rem 0.5rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+        text-align: center;
+      }
+
+      .panel-message.error {
+        color: #ffadb6;
+      }
+
+      .card-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.7rem 1rem;
+        border-top: 1px solid rgba(192, 204, 231, 0.09);
+        color: #7f8ba1;
+        font-size: 0.7rem;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 0.9rem;
+        height: 0.9rem;
+        flex: 0 0 auto;
+        border: 2px solid rgba(191, 204, 232, 0.28);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 750ms linear infinite;
+        vertical-align: -0.14rem;
+      }
+
+      .spinner[hidden] {
+        display: none;
+      }
+
+      .station-status .spinner {
+        width: 0.75rem;
+        height: 0.75rem;
+      }
+
+      dialog {
+        width: min(94vw, 34rem);
+        max-width: none;
+        padding: 0;
+        overflow: visible;
+        border: 1px solid rgba(181, 196, 228, 0.2);
+        border-radius: 1.2rem;
+        background: #1b2230;
+        color: #eef2ff;
+        box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55);
+      }
+
+      #departure-hints-dialog,
+      #departure-warnings-dialog {
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+
+      dialog::backdrop {
+        background: rgba(5, 8, 14, 0.72);
+        backdrop-filter: blur(8px);
+      }
+
+      .dialog-form {
+        padding: clamp(1.2rem, 4vw, 1.8rem);
+      }
+
+      .dialog-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.4rem;
+      }
+
+      .dialog-heading h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1.2rem;
+      }
+
+      .dialog-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .dialog-close {
+        width: 2.3rem;
+        min-height: 2.3rem;
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #dce3f2;
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      .display-name-note {
+        margin: 0.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .travel-time-setting {
+        margin-top: 1.2rem;
+      }
+
+      .travel-time-slider {
+        display: block;
+        width: 100%;
+        margin: 0.65rem 0 0;
+        accent-color: var(--accent);
+      }
+
+      .travel-time-output {
+        display: block;
+        margin-top: 0.35rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: right;
+      }
+
+      .location-search-wrap {
+        position: relative;
+      }
+
+      .location-search {
+        width: 100%;
+        min-height: 3rem;
+        padding: 0.7rem 0.85rem;
+        border: 1px solid rgba(181, 196, 228, 0.2);
+        border-radius: 0.75rem;
+        outline: none;
+        background: #111722;
+        color: #f0f3ff;
+      }
+
+      .location-search:focus {
+        border-color: rgba(140, 168, 255, 0.72);
+        box-shadow: 0 0 0 3px rgba(103, 133, 239, 0.16);
+      }
+
+      .location-options {
+        position: absolute;
+        z-index: 3;
+        top: calc(100% + 0.35rem);
+        right: 0;
+        left: 0;
+        max-height: 17rem;
+        overflow: auto;
+        margin: 0;
+        padding: 0.3rem;
+        border: 1px solid rgba(181, 196, 228, 0.18);
+        border-radius: 0.8rem;
+        background: #171e2b;
+        box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
+        list-style: none;
+      }
+
+      .location-options[hidden] {
+        display: none;
+      }
+
+      .location-option {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.67rem 0.7rem;
+        border: 0;
+        border-radius: 0.55rem;
+        background: transparent;
+        color: #edf1fc;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .location-option:hover,
+      .location-option[aria-selected="true"] {
+        background: rgba(140, 168, 255, 0.12);
+      }
+
+      .location-option-dhid {
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-size: 0.73rem;
+      }
+
+      .dialog-status {
+        min-height: 1.4rem;
+        margin: 0.6rem 0 0;
+        color: var(--muted);
+        font-size: 0.76rem;
+      }
+
+      .dialog-status.error {
+        color: var(--red);
+      }
+
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        margin-top: 1.35rem;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 680px) {
+        .topbar {
+          align-items: flex-start;
+          flex-wrap: wrap;
+          gap: 1rem;
+        }
+
+        .header-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .page-content {
+          padding-top: 1.5rem;
+        }
+
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PAM</div>
+        <div>
+          <p class="eyebrow">ÖPNV in Echtzeit</p>
+          <h1>Persönlicher Abfahrtsmonitor</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="station-status" class="station-status" role="status" aria-live="polite">
+          <span id="station-spinner" class="spinner" aria-hidden="true"></span>
+          <span id="station-status-message">Haltestellendaten werden geladen…</span>
+        </div>
+        <button id="add-location" class="primary-button" type="button" disabled>
+          <span aria-hidden="true">+</span>
+          Haltestelle hinzufügen
+        </button>
+        <button
+          id="open-settings"
+          class="secondary-button header-settings-button"
+          type="button"
+          aria-label="Einstellungen"
+          aria-haspopup="dialog"
+          aria-controls="settings-dialog"
+        >
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div id="app-alert" class="app-alert" role="alert" hidden></div>
+      <div class="section-heading">
+        <div>
+          <h2>Deine Abfahrtstafeln</h2>
+          <p>Echtzeit-Abfahrten für deine ausgewählten Haltestellen.</p>
+        </div>
+      </div>
+      <section id="panel-grid" class="panel-grid" aria-label="Abfahrtstafeln"></section>
+      <section id="empty-state" class="empty-state">
+        <div>
+          <div class="empty-icon" aria-hidden="true">↗</div>
+          <h3>Deine Tafel ist bereit</h3>
+          <p>Füge eine Haltestelle hinzu, um die nächsten Abfahrten zu sehen. Deine Haltestellen werden beim nächsten Öffnen dieser Seite wiederhergestellt.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>Persönlicher Abfahrtsmonitor (PAM)</span>
+      <a href="https://xeladu.github.io/pam">https://xeladu.github.io/pam</a>
+      <a href="mailto:xeladu@outlook.de">xeladu@outlook.de</a>
+    </footer>
+    <dialog id="add-dialog" aria-labelledby="dialog-title">
+      <form id="add-form" class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="dialog-title">Haltestelle hinzufügen</h2>
+            <p>Suche nach dem Haltestellennamen und wähle die passende DHID aus.</p>
+          </div>
+          <button id="close-dialog" class="icon-button dialog-close" type="button" aria-label="Dialog schließen">×</button>
+        </div>
+        <label class="field-label" for="location-search">Haltestellenname</label>
+        <div class="location-search-wrap">
+          <input
+            id="location-search"
+            class="location-search"
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="location-options"
+            aria-expanded="false"
+            autocomplete="off"
+            placeholder="Mindestens 3 Zeichen eingeben"
+          >
+          <ul id="location-options" class="location-options" role="listbox" hidden></ul>
+        </div>
+        <p id="dialog-status" class="dialog-status" role="status" aria-live="polite">Gib mindestens 3 Zeichen ein, um zu suchen.</p>
+        <div id="selected-location" class="selected-location" hidden></div>
+        <div class="dialog-actions">
+          <button id="cancel-dialog" class="secondary-button" type="button">Abbrechen</button>
+          <button id="confirm-location" class="primary-button" type="submit" disabled>Tafel hinzufügen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="panel-limit-dialog" aria-labelledby="panel-limit-title">
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="panel-limit-title">Maximale Anzahl Abfahrtstafeln erreicht</h2>
+            <p id="panel-limit-message"></p>
+          </div>
+          <button
+            id="close-panel-limit-dialog"
+            class="icon-button dialog-close"
+            type="button"
+            aria-label="Dialog schließen"
+          >×</button>
+        </div>
+        <div class="dialog-actions">
+          <button id="dismiss-panel-limit-dialog" class="secondary-button" type="button">Schließen</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="settings-dialog-title">Allgemeine Einstellungen</h2>
+            <p>Diese Optionen gelten für alle Abfahrtstafeln.</p>
+          </div>
+          <button
+            id="close-settings"
+            class="icon-button dialog-close"
+            type="button"
+            aria-label="Einstellungen schließen"
+          >×</button>
+        </div>
+        <div class="settings-fields">
+          <div class="setting-field">
+            <label for="query-limit">Maximale Anzahl Abfahrten</label>
+            <div class="setting-range-control">
+              <input
+                id="query-limit"
+                class="setting-range"
+                type="range"
+                min="5"
+                max="30"
+                step="1"
+                value="10"
+              >
+              <output
+                id="query-limit-value"
+                class="setting-range-value"
+                for="query-limit"
+              >10</output>
+            </div>
+          </div>
+          <label class="setting-checkbox" for="show-cancelled">
+            <span>Ausgefallene Abfahrten anzeigen</span>
+            <input id="show-cancelled" type="checkbox" checked>
+          </label>
+          <span id="query-limit-error" class="setting-error" role="alert"></span>
+        </div>
+        <div class="dialog-actions">
+          <button id="done-settings" class="secondary-button" type="button">Fertig</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog
+      id="panel-settings-dialog"
+      aria-labelledby="panel-settings-title"
+    >
+      <form id="panel-settings-form" class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="panel-settings-title">Einstellungen der Abfahrtstafel</h2>
+            <p id="panel-settings-stop-name"></p>
+          </div>
+          <button
+            id="close-panel-settings"
+            class="icon-button dialog-close"
+            type="button"
+            aria-label="Tafeleinstellungen schließen"
+          >×</button>
+        </div>
+        <label class="field-label" for="display-name">Anzeigename</label>
+        <input
+          id="display-name"
+          class="location-search"
+          type="text"
+          autocomplete="off"
+          placeholder="Ursprünglicher Haltestellenname"
+        >
+        <p class="display-name-note">Leer lassen, um den ursprünglichen Haltestellennamen zu verwenden.</p>
+        <div class="travel-time-setting">
+          <label class="field-label" for="travel-time-minutes">Fahrzeit bis zur Haltestelle</label>
+          <input
+            id="travel-time-minutes"
+            class="travel-time-slider"
+            type="range"
+            min="0"
+            max="30"
+            step="1"
+            value="0"
+            aria-valuetext="Aus"
+          >
+          <output
+            id="travel-time-value"
+            class="travel-time-output"
+            for="travel-time-minutes"
+            aria-live="polite"
+          >Aus</output>
+          <p class="display-name-note">Damit wird angezeigt, welche Abfahrten erreichbar sind. Bei 0 Minuten wird keine Anzeige eingeblendet.</p>
+        </div>
+        <div
+          class="setting-vehicle-types panel-vehicle-types"
+          role="group"
+          aria-labelledby="panel-vehicle-types-label"
+        >
+          <span id="panel-vehicle-types-label" class="field-label">Anzuzeigende Verkehrsmittel</span>
+          <label class="setting-checkbox" for="panel-show-trains">
+            <span>Züge (z. B. ICE, RJX, TGV, IC, R-Bahn)</span>
+            <input id="panel-show-trains" type="checkbox" checked>
+          </label>
+          <label class="setting-checkbox" for="panel-show-sbahn">
+            <span>S-Bahn</span>
+            <input id="panel-show-sbahn" type="checkbox" checked>
+          </label>
+          <label class="setting-checkbox" for="panel-show-stadtbahn">
+            <span>U-Bahn, Stadtbahn, Tram</span>
+            <input id="panel-show-stadtbahn" type="checkbox" checked>
+          </label>
+          <label class="setting-checkbox" for="panel-show-bus">
+            <span>Busse</span>
+            <input id="panel-show-bus" type="checkbox" checked>
+          </label>
+        </div>
+        <a
+          id="panel-raw-data-link"
+          class="panel-raw-data-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Zeige Rohdaten</a>
+        <div class="dialog-actions">
+          <button id="cancel-panel-settings" class="secondary-button" type="button">Abbrechen</button>
+          <button class="primary-button" type="submit">Einstellungen speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="delete-dialog-title">Abfahrtstafel entfernen?</h2>
+            <p id="delete-dialog-message"></p>
+          </div>
+          <button
+            id="close-delete-dialog"
+            class="icon-button dialog-close"
+            type="button"
+            aria-label="Entfernen abbrechen"
+          >×</button>
+        </div>
+        <div class="dialog-actions">
+          <button id="cancel-delete" class="secondary-button" type="button" autofocus>Abbrechen</button>
+          <button id="confirm-delete" class="danger-button" type="button">Tafel entfernen</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog
+      id="departure-hints-dialog"
+      aria-labelledby="departure-hints-title"
+    >
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="departure-hints-title">Hinweise</h2>
+            <p id="departure-hints-service"></p>
+          </div>
+          <button
+            id="close-departure-hints"
+            class="icon-button dialog-close"
+            type="button"
+            aria-label="Hinweise zu Abfahrten schließen"
+          >×</button>
+        </div>
+        <ul id="departure-hint-list" class="departure-hint-list"></ul>
+      </div>
+    </dialog>
+    <dialog
+      id="departure-warnings-dialog"
+      aria-labelledby="departure-warnings-title"
+    >
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="departure-warnings-title">Verkehrsmeldungen</h2>
+            <p id="departure-warnings-service"></p>
+          </div>
+          <button
+            id="close-departure-warnings"
+            class="icon-button dialog-close"
+            type="button"
+            aria-label="Verkehrsmeldungen schließen"
+          >×</button>
+        </div>
+        <ul id="departure-warning-list" class="departure-hint-list"></ul>
+      </div>
+    </dialog>
+  </body>
+</html>
