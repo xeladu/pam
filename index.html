@@ -1027,14 +1027,25 @@
 
       @media (max-width: 680px) {
         .topbar {
+          position: relative;
           align-items: flex-start;
           flex-wrap: wrap;
           gap: 1rem;
         }
 
+        .brand {
+          padding-right: 2.75rem;
+        }
+
         .header-actions {
           width: 100%;
           justify-content: space-between;
+        }
+
+        .header-settings-button {
+          position: absolute;
+          top: 1.15rem;
+          right: 1rem;
         }
 
         .page-content {
