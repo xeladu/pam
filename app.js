@@ -597,17 +597,22 @@ function createDepartureRow(departure) {
   }
 
   if (estimatedTime !== null) {
+    const difference = estimatedTime - plannedTime;
+    const delay = Math.round(difference / 60000);
+    const isOnTime = Math.abs(difference) < 60000;
     const estimated = createElement(
       "time",
       "departure-time-estimated",
       timeFormatter.format(new Date(estimatedTime)),
     );
+    if (isOnTime) {
+      estimated.classList.add("on-time");
+    } else if (delay > 0) {
+      estimated.classList.add("late");
+    }
     estimated.dateTime = new Date(estimatedTime).toISOString();
     timeBlock.append(estimated);
 
-    const difference = estimatedTime - plannedTime;
-    const delay = Math.round(difference / 60000);
-    const isOnTime = Math.abs(difference) < 60000;
     const delayClass = isOnTime ? "" : delay > 0 ? " late" : " early";
     const delayText = isOnTime
       ? "Pünktlich"
