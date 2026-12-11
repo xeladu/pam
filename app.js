@@ -1011,6 +1011,7 @@ function createPanel(station, persist = true) {
     pendingPanelSettings = panel;
     panelSettingsStopName.textContent = `Einstellungen für ${panel.dataset.name}`;
     displayNameInput.value = panel.dataset.displayName || "";
+    displayNameInput.placeholder = panel.dataset.name;
     travelTimeInput.value = panel.dataset.travelTimeMinutes || "0";
     panelRawDataLink.href = buildRequestUrl(
       panel.dataset.dhid,
