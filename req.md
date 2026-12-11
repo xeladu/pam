@@ -1,6 +1,6 @@
 # Departure Monitor
 
-This is a JS-powered website to show timetables of locations for public transport.
+This is a JS-powered progressive web app to show timetables of locations for public transport.
 
 # Design
 

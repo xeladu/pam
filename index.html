@@ -240,6 +240,13 @@
         margin-bottom: 1.4rem;
       }
 
+      .setting-api-key {
+        display: grid;
+        gap: 0.55rem;
+        color: #d7deec;
+        font-size: 0.9rem;
+      }
+
       .setting-vehicle-types {
         display: grid;
         gap: 0.65rem;
@@ -340,6 +347,13 @@
         border-radius: 0.85rem;
         background: rgba(111, 37, 53, 0.22);
         color: #ffc0c8;
+      }
+
+      .api-key-warning {
+        border-color: rgba(238, 190, 103, 0.4);
+        background: rgba(118, 79, 25, 0.2);
+        color: #f4d79d;
+        text-align: center;
       }
 
       .panel-grid {
@@ -1088,6 +1102,9 @@
 
     <main class="page-content">
       <div id="app-alert" class="app-alert" role="alert" hidden></div>
+      <div id="api-key-warning" class="app-alert api-key-warning" role="status" hidden>
+        API-Schlüssel fehlt. Trage ihn in den Einstellungen ein, um auf die API zuzugreifen.
+      </div>
       <div class="section-heading">
         <div>
           <h2>Deine Abfahrtstafeln</h2>
@@ -1197,6 +1214,16 @@
             <span>Ausgefallene Abfahrten anzeigen</span>
             <input id="show-cancelled" type="checkbox" checked>
           </label>
+          <div class="setting-api-key">
+            <label for="api-key">API-Schlüssel</label>
+            <input
+              id="api-key"
+              class="location-search"
+              type="password"
+              autocomplete="new-password"
+            >
+            <p class="display-name-note">Der Schlüssel wird nur in diesem Browser gespeichert und für den Zugriff auf die API benötigt.</p>
+          </div>
           <span id="query-limit-error" class="setting-error" role="alert"></span>
         </div>
         <div class="dialog-actions">

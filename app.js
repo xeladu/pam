@@ -21,6 +21,7 @@ const DEFAULT_VEHICLE_TYPES = {
 const DEFAULT_SETTINGS = {
   queryLimit: 10,
   showCancelled: true,
+  apiKey: "",
 };
 const REFRESH_COOLDOWN_MS = 10_000;
 const TIME_ZONE = "Europe/Berlin";
@@ -45,6 +46,7 @@ const locationSearch = document.querySelector("#location-search");
 const panelGrid = document.querySelector("#panel-grid");
 const emptyState = document.querySelector("#empty-state");
 const appAlert = document.querySelector("#app-alert");
+const apiKeyWarning = document.querySelector("#api-key-warning");
 const openSettingsButton = document.querySelector("#open-settings");
 const settingsDialog = document.querySelector("#settings-dialog");
 const closeSettingsButton = document.querySelector("#close-settings");
@@ -83,6 +85,7 @@ const queryLimitInput = document.querySelector("#query-limit");
 const queryLimitOutput = document.querySelector("#query-limit-value");
 const queryLimitError = document.querySelector("#query-limit-error");
 const showCancelledInput = document.querySelector("#show-cancelled");
+const apiKeyInput = document.querySelector("#api-key");
 const panelVehicleTypeInputs = {
   trains: document.querySelector("#panel-show-trains"),
   sbahn: document.querySelector("#panel-show-sbahn"),
@@ -177,6 +180,10 @@ function showAppAlert(message) {
   appAlert.hidden = !message;
 }
 
+function updateApiKeyWarning() {
+  apiKeyWarning.hidden = Boolean(settings.apiKey.trim());
+}
+
 function isValidVehicleTypes(vehicleTypes) {
   return (
     vehicleTypes &&
@@ -199,13 +206,15 @@ function restoreSettings() {
         !Number.isInteger(saved.queryLimit) ||
         saved.queryLimit < 5 ||
         saved.queryLimit > 30 ||
-        typeof saved.showCancelled !== "boolean"
+        typeof saved.showCancelled !== "boolean" ||
+        (saved.apiKey !== undefined && typeof saved.apiKey !== "string")
       ) {
         throw new Error("Die gespeicherten Abfahrtseinstellungen sind ungültig.");
       }
       settings = {
         queryLimit: saved.queryLimit,
         showCancelled: saved.showCancelled,
+        apiKey: saved.apiKey ?? "",
       };
       if (isValidVehicleTypes(saved.vehicleTypes)) {
         legacyVehicleTypes = { ...saved.vehicleTypes };
@@ -219,6 +228,8 @@ function restoreSettings() {
   queryLimitInput.value = String(settings.queryLimit);
   updateQueryLimitOutput();
   showCancelledInput.checked = settings.showCancelled;
+  apiKeyInput.value = settings.apiKey;
+  updateApiKeyWarning();
 }
 
 function saveSettings() {
@@ -1370,6 +1381,11 @@ showCancelledInput.addEventListener("change", () => {
   settings = { ...settings, showCancelled: showCancelledInput.checked };
   saveSettings();
   refreshAllPanels();
+});
+apiKeyInput.addEventListener("input", () => {
+  settings = { ...settings, apiKey: apiKeyInput.value };
+  saveSettings();
+  updateApiKeyWarning();
 });
 async function start() {
   restoreSettings();
