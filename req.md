@@ -12,7 +12,7 @@ This is a JS-powered website to show timetables of locations for public transpor
 
 On the website, the user sees all entered locations with their timetables arranged in panels inside a grid that uses the entire screen width and scrolls only vertically. 
 To create a new panel, there is a button that opens a popup to enter a location. It uses autocompletion to propose valid names based on zhv.csv (name column). When the user
-selects an entry and confirms, a new panel is added to the grid and the timetable is shown. Suggestions show both the name and DHID so locations with duplicate names can be distinguished.
+selects an entry and confirms, a new panel is added to the grid and the timetable is shown. Suggestions show both the name and DHID so locations with duplicate names can be distinguished. Suggestions are ordered by name.
 There is a refresh button/option per panel to query the latest results
 Each panel can be refreshed no more than once every 10 seconds; its refresh button remains disabled during that interval.
 Panels can also be deleted by the user.

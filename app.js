@@ -1147,7 +1147,10 @@ function updateLocationOptions() {
 
   locationMatches = stations
     .filter((station) => station.normalized.startsWith(query))
-    .slice(0, 20);
+    .sort((left, right) =>
+      left.name.localeCompare(right.name, "de", { sensitivity: "base" }) ||
+      left.dhid.localeCompare(right.dhid),
+    );
   if (locationMatches.length === 0) {
     dialogStatus.textContent = "Keine passenden Haltestellen gefunden.";
     return;
